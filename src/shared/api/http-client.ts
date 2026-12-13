@@ -247,6 +247,20 @@ export function createHttpClient(auth: HttpAuth): HttpClient {
       ) {
         throw new CancelledRequestError();
       }
+      const rawMsg = error instanceof Error ? error.message : String(error);
+      const isFetchFailure =
+        error instanceof TypeError ||
+        rawMsg.toLowerCase().includes('failed to fetch') ||
+        rawMsg.toLowerCase().includes('networkerror') ||
+        rawMsg.toLowerCase().includes('load failed');
+
+      if (isFetchFailure) {
+        throw new HttpError(
+          `No se pudo conectar con el servidor API (${joinUrl(baseUrl, path)}). Comprobá el estado del backend, el certificado SSL del puerto 8443 o las políticas CORS.`,
+          0,
+          error,
+        );
+      }
       throw error;
     }
 
